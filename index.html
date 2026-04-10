@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Krungthai Slip Base64</title>
+
+<style>
+body { font-family: 'Sarabun', sans-serif; background:#eee; padding:20px;}
+.container { max-width:420px; margin:auto; background:#fff; padding:15px; border-radius:12px;}
+input,button { width:100%; padding:10px; margin-top:10px;}
+button { background:#00A651; color:#fff; border:none;}
+canvas { width:100%; margin-top:20px;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h3>สลิปกรุงไทย (100%)</h3>
+
+  <input id="sender" placeholder="ชื่อผู้โอน">
+  <input id="senderAcc" placeholder="เลขบัญชีผู้โอน">
+
+  <input id="receiver" placeholder="ชื่อผู้รับ">
+  <input id="receiverAcc" placeholder="เลขบัญชีผู้รับ">
+
+  <input id="amount" placeholder="จำนวนเงิน">
+
+  <button onclick="gen()">สร้างสลิป</button>
+  <button onclick="download()">ดาวน์โหลด</button>
+
+  <canvas id="c" width="400" height="820"></canvas>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+
+// 🔥 รูปคุณ (Base64 ฝังแล้ว)
+const BG_URL = "data:image/jpeg;base64,REPLACED_BASE64";
+
+// วันที่
+function formatDate() {
+  return new Date().toLocaleString("th-TH");
+}
+
+function gen() {
+  const sender = document.getElementById("sender").value;
+  const senderAcc = document.getElementById("senderAcc").value;
+  const receiver = document.getElementById("receiver").value;
+  const receiverAcc = document.getElementById("receiverAcc").value;
+  const amount = document.getElementById("amount").value;
+
+  const bg = new Image();
+  bg.src = BG_URL;
+
+  bg.onload = () => {
+    ctx.clearRect(0,0,400,820);
+    ctx.drawImage(bg, 0, 0, 400, 820);
+
+    ctx.fillStyle = "#000";
+
+    // ผู้โอน
+    ctx.font = "bold 18px Sarabun";
+    ctx.fillText(sender, 110, 255);
+    ctx.font = "14px Sarabun";
+    ctx.fillStyle = "#555";
+    ctx.fillText(senderAcc, 110, 280);
+
+    // ผู้รับ
+    ctx.fillStyle = "#000";
+    ctx.font = "bold 18px Sarabun";
+    ctx.fillText(receiver, 110, 355);
+    ctx.font = "14px Sarabun";
+    ctx.fillStyle = "#555";
+    ctx.fillText(receiverAcc, 110, 380);
+
+    // จำนวนเงิน
+    ctx.fillStyle = "#000";
+    ctx.font = "bold 30px Sarabun";
+    ctx.fillText(amount, 250, 540);
+    ctx.font = "16px Sarabun";
+    ctx.fillText("บาท", 330, 540);
+
+    // ค่าธรรมเนียม
+    ctx.fillStyle = "#555";
+    ctx.fillText("0.00 บาท", 260, 580);
+
+    // วันที่
+    ctx.fillStyle = "#000";
+    ctx.fillText(formatDate(), 180, 720);
+
+    // QR
+    const qrDiv = document.createElement("div");
+    new QRCode(qrDiv, {
+      text: amount,
+      width: 100,
+      height: 100
+    });
+
+    setTimeout(() => {
+      const qrImg = qrDiv.querySelector("img");
+      ctx.drawImage(qrImg, 270, 120, 100, 100);
+    }, 300);
+  };
+}
+
+function download() {
+  const link = document.createElement("a");
+  link.download = "slip.png";
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+}
+</script>
+
+</body>
+</html>
